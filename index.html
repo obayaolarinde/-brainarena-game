@@ -1324,7 +1324,7 @@ function start(){
  level=$('difficulty').value||('Level '+d.unlocked);
  let requested=Number(level.replace('Level ',''));
  if(requested>d.unlocked){alert('Pass the previous level with at least 75% to unlock this level.');return}
- score=0;correct=0;answered=0;index=0;roundRecorded=false;
+ score=0;correct=0;answered=0;index=0;roundRecorded=false;roundStartedAt=0;cloudSaveStarted=false;
  let eligible=BANK.map((q,i)=>({q,i})).filter(x=>x.q[4]===level&&!d.seen.includes(x.i));
  // Never repeat a question until this player has answered the entire question bank.
  if(eligible.length===0 && d.seen.length>=BANK.length){
@@ -1398,6 +1398,17 @@ function endRound(){
   $('resultText').textContent=`${player}, you scored ${pct}%. You need at least 75% across all 10 questions to pass Level ${current}. You will stay on this level, and your next attempt will use questions you have not answered before.`;
  }
  loadStats();
+if(answered===10 && round.length===10 && !cloudSaveStarted){
+ cloudSaveStarted=true;
+ const elapsed=Math.max(0,Math.round((Date.now()-roundStartedAt)/1000));
+ saveAttemptToSupabase(score,answered,elapsed)
+  .then(()=>{
+   $('resultText').textContent+=' Your result has also been saved to your BrainArena account.';
+  })
+  .catch(err=>{
+   $('resultText').textContent+=' Cloud save failed: '+(err.message||String(err));
+  });
+}
 }
 function home(){clearInterval(timer);$('game').classList.add('hidden');$('result').classList.add('hidden');$('dashboard').classList.add('hidden');$('leaderboard').classList.add('hidden');$('home').classList.remove('hidden');if(player){$('player').value=player;loadStats()}}
 player='guest';loadStats();player='';$('registerBtn').onclick=registerAccount;$('loginBtn').onclick=loginAccount;$('resetPasswordBtn').onclick=resetAccountPassword;$('logoutBtn').onclick=logoutAccount;refreshAuthState();$('start').onclick=start;$('dashboardBtn').onclick=showDashboard;$('leaderboardBtn').onclick=showLeaderboard;$('leaderboardHome').onclick=home;$('dashboardHome').onclick=home;$('next').onclick=next;$('quit').onclick=endRound;$('again').onclick=start;$('homeBtn').onclick=home;$('player').addEventListener('input',()=>{player=$('player').value.trim();if(player)loadStats()});$('reset').onclick=()=>{if(!player){alert('Enter your player name first.');return}if(confirm('Reset this player’s local score and question history on this device?')){localStorage.removeItem(key());loadStats()}};
