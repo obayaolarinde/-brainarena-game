@@ -99,6 +99,41 @@ button{border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:1
 // when the game was opened as a downloaded local HTML file.
 const SUPABASE_URL = 'https://eroljvzzugyaeoxkvbsm.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_xjyLVP76l-ZVIvixw7Cpfw_RvZsL4oI';
+const BRAINARENA_QUIZ_ID = 4;
+
+async function saveAttemptToSupabase(score, totalQuestions, timeTaken) {
+    if (!currentAuthUser || !currentAuthSession?.access_token) {
+        throw new Error('Please sign in before saving your result.');
+    }
+
+    const response = await fetch(
+        SUPABASE_URL + '/rest/v1/quiz_attempts',
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'apikey': SUPABASE_PUBLISHABLE_KEY,
+                'Authorization': 'Bearer ' + currentAuthSession.access_token,
+                'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({
+                user_id: currentAuthUser.id,
+                quiz_id: BRAINARENA_QUIZ_ID,
+                score: score,
+                total_questions: totalQuestions,
+                time_taken: timeTaken,
+                completed_at: new Date().toISOString(),
+                status: 'completed'
+            })
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error(await response.text());
+    }
+
+    return true;
+}
 const AUTH_SESSION_KEY = 'brainarena_supabase_auth_session_v1';
 let currentAuthUser = null;
 let currentAuthSession = null;
