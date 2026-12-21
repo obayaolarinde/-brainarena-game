@@ -1,0 +1,11 @@
+{
+  "name": "BrainArena",
+  "short_name": "BrainArena",
+  "description": "Think Fast. Play Smart. Win Big.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101827",
+  "theme_color": "#101827"
+}
