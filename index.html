@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10162f">
+ <link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BrainArena">
 <title>BrainArena — Think Fast. Play Smart. Win Big.</title>
 <style>
 :root{--bg:#0b1022;--panel:#151d39;--panel2:#1c2748;--text:#f5f7ff;--muted:#aab5d2;--gold:#ffc857;--cyan:#58d7e8;--green:#58d68d;--red:#ff7373}
@@ -1412,5 +1416,14 @@ if(answered===10 && round.length===10 && !cloudSaveStarted){
 }
 function home(){clearInterval(timer);$('game').classList.add('hidden');$('result').classList.add('hidden');$('dashboard').classList.add('hidden');$('leaderboard').classList.add('hidden');$('home').classList.remove('hidden');if(player){$('player').value=player;loadStats()}}
 player='guest';loadStats();player='';$('registerBtn').onclick=registerAccount;$('loginBtn').onclick=loginAccount;$('resetPasswordBtn').onclick=resetAccountPassword;$('logoutBtn').onclick=logoutAccount;refreshAuthState();$('start').onclick=start;$('dashboardBtn').onclick=showDashboard;$('leaderboardBtn').onclick=showLeaderboard;$('leaderboardHome').onclick=home;$('dashboardHome').onclick=home;$('next').onclick=next;$('quit').onclick=endRound;$('again').onclick=start;$('homeBtn').onclick=home;$('player').addEventListener('input',()=>{player=$('player').value.trim();if(player)loadStats()});$('reset').onclick=()=>{if(!player){alert('Enter your player name first.');return}if(confirm('Reset this player’s local score and question history on this device?')){localStorage.removeItem(key());loadStats()}};
+</script>
+ <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(() => console.log('BrainArena app ready'))
+      .catch(error => console.error('Service worker error:', error));
+  });
+}
 </script>
 </body></html>
